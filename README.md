@@ -73,3 +73,25 @@ gh release create v<version> --title "v<version>" --notes-file <notes.md> --veri
 ```
 
 The release notes state the SimHub version the dashboard was saved with and the minimum DevDogs System Info plugin version.
+
+### Install contract
+
+The DevDogs System Info plugin installs and updates this dashboard from these releases: it reads
+`releases/latest` (Stable channel) or `releases?per_page=30` (Pre-release channel), downloads the asset and checks
+its size and GitHub's `sha256:` digest. It refuses any release that breaks one of these rules, so every release
+must keep them:
+
+- The tag is `vX.Y.Z`, or `vX.Y.Z-dev.N` for a pre-release, which is marked as a pre-release on GitHub. Releases
+  are never drafts. A tag is never moved or reused: fix a bad release with a new version.
+- The release has exactly one asset, named `System.Monitor.vX.Y.Z.simhubdash` with the tag's version, at most 20 MB.
+- Every zip entry is under `System Monitor/` with a plain relative path, and there are at most 2,000 files. The zip
+  contains `System Monitor/System Monitor.djson` and `System Monitor/System Monitor.djson.metadata`.
+- `DashboardVersion` in `System Monitor.djson.metadata` equals the tag's version exactly, including any `-dev.N`.
+  Keep the copy in the `.djson` `Metadata` block the same.
+
+Building with `git archive` as above meets the zip rules. Before publishing, check the version inside the built file
+(Windows' own `tar` reads zips; Git's `tar`, which may come first on `PATH`, does not):
+
+```powershell
+& "$env:SystemRoot\System32\tar.exe" -xOf "System.Monitor.v<version>.simhubdash" "System Monitor/System Monitor.djson.metadata" | Select-String DashboardVersion
+```
