@@ -1,11 +1,13 @@
 # SimHub Dashboard: System Monitor
 
-A 1280x720 SimHub dashboard showing CPU, GPU, RAM, VRAM and FPS.
+A 1280x720 SimHub dashboard showing CPU, GPU, RAM, VRAM and FPS, with history graphs of load (CPU and GPU), disk
+activity (one line per drive, up to four) and network traffic (download above the zero line, upload below).
 
 ## Requirements
 
 - HWiNFO64 with Shared Memory Support enabled
-- The [DevDogs System Info](https://github.com/DevilDogTG/SimHub.Plugins.SystemInfo) SimHub plugin (`DDSystemInfoPlugin.*` properties).
+- The [DevDogs System Info](https://github.com/DevilDogTG/SimHub.Plugins.SystemInfo) SimHub plugin, 1.2.0 or later for the
+  disk and network graphs (`DDSystemInfoPlugin.*` properties).
   Every binding uses its hardware-agnostic names, so the dashboard works on any PC the plugin supports. Values show `-`
   while HWiNFO isn't running.
 
