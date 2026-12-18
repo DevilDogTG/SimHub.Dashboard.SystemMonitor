@@ -4,7 +4,7 @@
 # as written so a save without changes produces no diff.
 src/** -text
 
-# .djson is a single minified line; pretty-print it for diffs only (driver set by scripts/Install-SimHubLink.ps1).
+# .djson is a single minified line; pretty-print it for diffs only (driver registered per clone, see README).
 *.djson diff=djson
 *.metadata diff=djson
 

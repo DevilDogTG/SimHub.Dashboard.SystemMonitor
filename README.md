@@ -14,27 +14,33 @@ A 1280x720 SimHub dashboard showing CPU, GPU, RAM, VRAM and FPS.
 | Path | What it is |
 |---|---|
 | `src/System Monitor/` | The dashboard folder exactly as SimHub stores it in `DashTemplates` |
-| `scripts/Install-SimHubLink.ps1` | Links SimHub's `DashTemplates\System Monitor` to `src/System Monitor/` |
+| `scripts/Import-FromSimHub.ps1` | Copies SimHub's installed `DashTemplates\System Monitor` into `src/System Monitor/` after a Dash Studio edit |
 
 `.simhubdash` exports are not tracked; they are attached to GitHub releases.
 
-## Editing with SimHub
+## Installing and editing
 
-SimHub's Dash Studio saves into `DashTemplates`. A directory junction there makes it save straight into this repo.
+SimHub gets this dashboard from its GitHub releases through the DevDogs System Info plugin (**Additional plugins >
+DevDogs System Info**, UPDATES), on every PC, the maintainer's included. Test builds are GitHub pre-releases: set
+*Update channel* to **Pre-release** to be offered them.
 
-1. Close SimHub.
-2. From an elevated PowerShell in the repo root:
+Don't link `DashTemplates\System Monitor` to this repo with a junction: the plugin does not update a linked folder.
+
+To change the dashboard in Dash Studio:
+
+1. Install the version you are changing from the plugin page (the latest release or pre-release).
+2. Edit and save in Dash Studio. SimHub saves into its `DashTemplates\System Monitor` folder.
+3. Copy that folder into the repo:
 
    ```powershell
-   .\scripts\Install-SimHubLink.ps1
+   .\scripts\Import-FromSimHub.ps1
    ```
 
-   SimHub's existing copy is moved to `$HOME\SimHub-DashBackups\`, not deleted.
-3. Start SimHub and edit as usual, then commit from the repo.
+   It copies every file except SimHub's `_Backups/`, removes repo files SimHub's copy no longer has (listing each), and
+   refuses to overwrite uncommitted changes under `src/` unless you pass `-Force`.
+4. Review `git diff` and commit. A Dash Studio save also regenerates the dashboard `Id`.
 
-The junction means SimHub always shows the branch that is checked out. Close the dashboard in Dash Studio before switching branches.
-
-Don't import a `.simhubdash` of the same name while linked: SimHub would overwrite the folder, and that folder is now this repo.
+Changes made in the repo itself (scripted `.djson` edits) reach SimHub through a pre-release.
 
 ## Readable diffs
 
@@ -73,6 +79,13 @@ gh release create v<version> --title "v<version>" --notes-file <notes.md> --veri
 ```
 
 The release notes state the SimHub version the dashboard was saved with and the minimum DevDogs System Info plugin version.
+
+### Pre-releases
+
+A test build is published the same way from the feature branch, before the PR merges, as a GitHub pre-release:
+`DashboardVersion` is `X.Y.Z-dev.N` (both files), the tag `vX.Y.Z-dev.N`, the asset
+`System.Monitor.vX.Y.Z-dev.N.simhubdash`, and `gh release create` gets `--prerelease`. GitHub's latest release skips
+pre-releases, so only the plugin's Pre-release channel offers them. The PR that merges sets the plain `X.Y.Z`.
 
 ### Install contract
 
